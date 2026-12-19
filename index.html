@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#181b22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>WideFix — Corrector Gran Angular</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1115'/%3E%3Crect x='10' y='15' width='44' height='34' rx='6' fill='none' stroke='%2360a5fa' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%232563eb' stroke='%23e0f2fe' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%230f172a'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181b22;
+      --panel-2: #1f2430;
+      --border: #2a2f3a;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      min-width: 0;
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 2px 4px;
+      border-radius: 8px;
+      text-align: left;
+    }
+    .brand:hover { background: rgba(255,255,255,0.05); }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      background: #131b2e;
+      border: 1px solid #3b82f6;
+      display: grid;
+      place-items: center;
+    }
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand-title strong {
+      font-size: 0.98rem;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-title span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+      title: "Estado de red";
+    }
+    .status-dot.offline { background: var(--warn); }
+
+    .icon-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 34px;
+      padding: 0 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: #2b3242; }
+    .icon-btn.install-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      display: none;
+    }
+    .icon-btn.install-btn.visible { display: inline-flex; }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      min-height: 0;
+      overflow: hidden;
+    }
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 1fr) auto;
+        overflow-y: auto;
+      }
+      .workspace { order: 1; min-height: 44dvh; padding: 10px; }
+      .controls {
+        order: 2;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        overflow-y: visible;
+        padding: 12px 14px 20px;
+      }
+    }
+
+    .controls {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .group-header strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 22px;
+    }
+
+    .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    button, .file-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s, border-color 0.12s;
+      user-select: none;
+    }
+    button:hover:not(:disabled), .file-btn:hover { background: #2a3140; }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled), .file-btn.primary:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    input[type="file"] { display: none; }
+
+    .divider { height: 1px; background: var(--border); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #171b24 0%, #0d0f14 100%);
+      min-width: 0;
+    }
+    .canvas-wrap {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 74dvh;
+      width: auto;
+      height: auto;
+    }
+    @media (max-width: 860px) {
+      canvas { max-height: 44dvh; }
+    }
+    .placeholder {
+      padding: 36px 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+    .meta {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.76);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      pointer-events: none;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 1rem; }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #d6dce6;
+    }
+    .modal-body h3 {
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .modal-body ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .backup-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #14171d;
+    }
+    .sw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sw-warn {
+      color: var(--warn);
+      font-weight: 600;
+      display: none;
+    }
+    .sw-warn.show { display: block; }
+    .signature {
+      margin-top: 2px;
+      color: #7d8798;
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="brand" id="brandBtn" type="button" aria-label="Ayuda e información">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <strong>WideFix</strong>
+        <span>Corrector Gran Angular · Sin IA</span>
+      </div>
+    </button>
+
+    <div class="header-actions">
+      <span class="status-dot" id="netDot" title="Conectado"></span>
+      <button class="icon-btn install-btn" id="installBtn" type="button">Instalar</button>
+      <button class="icon-btn" id="helpBtn" type="button" aria-label="Ayuda y copia de seguridad">?</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="controls">
+      <div class="btn-row-2">
+        <label class="file-btn primary">
+          Cargar foto
+          <input type="file" id="fileInput" accept="image/*" />
+        </label>
+        <button id="clearPhotoBtn" type="button" disabled>Quitar foto</button>
+      </div>
+
+      <div class="group">
+        <div class="group-header">
+          <span>Presets rápidos</span>
+        </div>
+        <div class="btn-row-3">
+          <button class="preset-btn" type="button" data-a="0.45" data-r="0.00" data-z="1.00">Suave</button>
+          <button class="preset-btn" type="button" data-a="0.65" data-r="0.00" data-z="1.00">0.6x Móvil</button>
+          <button class="preset-btn" type="button" data-a="0.88" data-r="-0.04" data-z="1.00">0.5x Ultra</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="group">
+        <div class="group-header">
+          <span>Corrección de bordes (personas)</span>
+          <strong id="valAnamorph">0.65</strong>
+        </div>
+        <input type="range" id="anamorph" min="0" max="1.35" step="0.01" value="0.65" disabled />
+      </div>
+
+      <div class="group">
+        <div class="group-header">
+          <span>Distorsión de lente (barril)</span>
+          <strong id="valRadial">0.00</strong>
+        </div>
+        <input type="range" id="radial" min="-0.35" max="0.35" step="0.01" value="0.00" disabled />
+      </div>
+
+      <div class="group">
+        <div class="group-header">
+          <span>Zoom extra (encuadre)</span>
+          <strong id="valZoom">1.00x</strong>
+        </div>
+        <input type="range" id="zoom" min="0.85" max="1.40" step="0.01" value="1.00" disabled />
+      </div>
+
+      <label class="toggle-row">
+        <span>Filtro bicúbico (máxima nitidez)</span>
+        <input type="checkbox" id="bicubicToggle" checked />
+      </label>
+
+      <div class="divider"></div>
+
+      <div class="group">
+        <div class="group-header"><span>Relación de aspecto de salida</span></div>
+        <div class="btn-row-3">
+          <button class="aspect-btn active" type="button" data-aspect="original" disabled>Original</button>
+          <button class="aspect-btn" type="button" data-aspect="4:3" disabled>4:3</button>
+          <button class="aspect-btn" type="button" data-aspect="16:9" disabled>16:9</button>
+        </div>
+      </div>
+
+      <div class="btn-row-2">
+        <button id="compareBtn" type="button" disabled>Mantener: Original</button>
+        <button id="resetBtn" type="button" disabled>Restablecer</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="group">
+        <div class="group-header"><span>Exportar a resolución nativa</span></div>
+        <div class="btn-row-2">
+          <button class="primary" id="exportPng" type="button" disabled>Guardar PNG</button>
+          <button class="primary" id="exportJpg" type="button" disabled>Guardar JPG 100%</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="placeholder" id="placeholder">
+          Carga una foto tomada con gran angular (0.5x / 0.6x) para corregir los rostros y cuerpos estirados en los extremos, sin IA y 100 % offline.
+        </div>
+        <canvas id="glCanvas" style="display:none;"></canvas>
+        <div class="badge" id="badge">ORIGINAL</div>
+      </div>
+      <div class="meta" id="metaInfo">Sin imagen cargada</div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="helpTitle">Ayuda · WideFix</h2>
+        <button class="icon-btn" id="closeHelpBtn" type="button">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>WideFix</strong> corrige matemáticamente la anamorfosis de volumen (estiramiento de personas en los bordes) típica de lentes gran angular de móvil mediante <strong>proyección cilíndrica inversa en WebGL</strong>, sin IA y manteniendo la resolución nativa.
+        </p>
+
+        <h3>Instrucciones de uso</h3>
+        <ul>
+          <li>Pulsa <strong>Cargar foto</strong> para abrir una imagen. Se guarda localmente en el dispositivo para no perder tu trabajo si recargas o pasas a modo avión.</li>
+          <li>Ajusta <strong>Corrección de bordes</strong> (entre <code>0.50</code> y <code>0.88</code> para 0.6x/0.5x) y afina con <strong>Distorsión de lente</strong> y <strong>Zoom extra</strong>.</li>
+          <li>Elige salida <strong>Original</strong>, <strong>4:3</strong> o <strong>16:9</strong> (detecta automáticamente foto vertical u horizontal).</li>
+          <li>Mantén pulsado <strong>Mantener: Original</strong> para comparar antes y después.</li>
+          <li>Exporta en <strong>PNG</strong> (sin pérdida) o <strong>JPG 100%</strong> con filtro bicúbico Catmull-Rom para máxima nitidez.</li>
+        </ul>
+
+        <h3>Instalación en el móvil</h3>
+        <p id="installHint">
+          Si no aparece el botón <strong>Instalar</strong> en la cabecera, abre el menú <strong>⋮</strong> de Chrome y elige <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.
+        </p>
+
+        <h3>Copia de seguridad local (.json)</h3>
+        <div class="backup-box">
+          <p style="font-size:0.8rem;color:var(--muted);">Exporta o restaura tus ajustes actuales y configuración de la app.</p>
+          <div class="btn-row-2">
+            <button id="exportBackupBtn" type="button">Exportar copia (.json)</button>
+            <label class="file-btn">
+              Importar copia (.json)
+              <input type="file" id="importBackupInput" accept="application/json,.json" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div>Versión de la PWA: <span id="verText"></span> · Última versión: <span id="dateText"></span></div>
+        <div class="sw-row">
+          <span>Service Worker activo: <strong id="swCacheText">comprobando…</strong></span>
+          <button class="icon-btn" id="checkUpdateBtn" type="button" style="height:28px;font-size:0.74rem;">Buscar actualización</button>
+        </div>
+        <div class="sw-warn" id="swWarn">Aviso: la versión del Service Worker activo no coincide con la de la app. Recarga con conexión.</div>
+        <div class="signature">Made with AI by Javinet3D</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APP_VERSION = '1.0.0';
+    const APP_DATE = '19/12/2026';
+    const EXPECTED_CACHE = 'widefix-v' + APP_VERSION;
+    const SETTINGS_KEY = 'widefix_settings_v1';
+    const DB_NAME = 'widefix_db_v1';
+    const STORE_NAME = 'session';
+
+    const DEFAULT_SETTINGS = {
+      anamorph: 0.65,
+      radial: 0.00,
+      zoom: 1.00,
+      aspect: 'original',
+      bicubic: true
+    };
+
+    let settings = { ...DEFAULT_SETTINGS };
+    let db = null;
+    let swRegistration = null;
+    let deferredInstallPrompt = null;
+
+    let gl = null;
+    let program = null;
+    let texture = null;
+    let imgWidth = 0;
+    let imgHeight = 0;
+    let showOriginal = false;
+    let originalFileName = 'foto';
+
+    const $ = (id) => document.getElementById(id);
+    const fileInput = $('fileInput');
+    const clearPhotoBtn = $('clearPhotoBtn');
+    const canvas = $('glCanvas');
+    const placeholder = $('placeholder');
+    const metaInfo = $('metaInfo');
+    const badge = $('badge');
+    const netDot = $('netDot');
+    const installBtn = $('installBtn');
+    const helpBtn = $('helpBtn');
+    const brandBtn = $('brandBtn');
+    const helpModal = $('helpModal');
+    const closeHelpBtn = $('closeHelpBtn');
+    const checkUpdateBtn = $('checkUpdateBtn');
+    const exportBackupBtn = $('exportBackupBtn');
+    const importBackupInput = $('importBackupInput');
+    const toastEl = $('toast');
+
+    const anamorphSlider = $('anamorph');
+    const radialSlider = $('radial');
+    const zoomSlider = $('zoom');
+    const bicubicToggle = $('bicubicToggle');
+    const valAnamorph = $('valAnamorph');
+    const valRadial = $('valRadial');
+    const valZoom = $('valZoom');
+
+    const aspectBtns = Array.from(document.querySelectorAll('.aspect-btn'));
+    const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+    const compareBtn = $('compareBtn');
+    const resetBtn = $('resetBtn');
+    const exportPng = $('exportPng');
+    const exportJpg = $('exportJpg');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    // ---------- IndexedDB (Local-first storage for active photo) ----------
+    function openDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+              database.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function savePhotoToDB(blob, name) {
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({ blob, name, savedAt: Date.now() }, 'lastPhoto');
+      } catch (_) {}
+    }
+
+    function clearPhotoFromDB() {
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete('lastPhoto');
+      } catch (_) {}
+    }
+
+    function loadPhotoFromDB() {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('lastPhoto');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    // ---------- Settings (localStorage) ----------
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          settings = {
+            anamorph: typeof parsed.anamorph === 'number' ? Math.min(1.35, Math.max(0, parsed.anamorph)) : DEFAULT_SETTINGS.anamorph,
+            radial: typeof parsed.radial === 'number' ? Math.min(0.35, Math.max(-0.35, parsed.radial)) : DEFAULT_SETTINGS.radial,
+            zoom: typeof parsed.zoom === 'number' ? Math.min(1.4, Math.max(0.85, parsed.zoom)) : DEFAULT_SETTINGS.zoom,
+            aspect: ['original', '4:3', '16:9'].includes(parsed.aspect) ? parsed.aspect : DEFAULT_SETTINGS.aspect,
+            bicubic: typeof parsed.bicubic === 'boolean' ? parsed.bicubic : DEFAULT_SETTINGS.bicubic
+          };
+        }
+      } catch (_) {
+        settings = { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch (_) {}
+    }
+
+    function syncControlsUI() {
+      anamorphSlider.value = settings.anamorph;
+      radialSlider.value = settings.radial;
+      zoomSlider.value = settings.zoom;
+      bicubicToggle.checked = settings.bicubic;
+
+      valAnamorph.textContent = settings.anamorph.toFixed(2);
+      valRadial.textContent = settings.radial.toFixed(2);
+      valZoom.textContent = settings.zoom.toFixed(2) + 'x';
+
+      aspectBtns.forEach((b) => {
+        b.classList.toggle('active', b.dataset.aspect === settings.aspect);
+      });
+    }
+
+    // ---------- WebGL Engine (Cylindrical projection + Catmull-Rom Bicubic) ----------
+    const vsSource = `
+      attribute vec2 a_pos;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSource = `
+      precision highp float;
+      uniform sampler2D u_image;
+      uniform vec2 u_texSize;
+      uniform float u_anamorph;
+      uniform float u_radial;
+      uniform float u_zoom;
+      uniform float u_srcAspect;
+      uniform float u_dstAspect;
+      uniform int u_showOriginal;
+      uniform int u_bicubic;
+      varying vec2 v_uv;
+
+      vec4 cubic(float v) {
+        vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - v;
+        vec4 s = n * n * n;
+        float x = s.x;
+        float y = s.y - 4.0 * s.x;
+        float z = s.z - 4.0 * s.y + 6.0 * s.x;
+        float w = 6.0 - x - y - z;
+        return vec4(x, y, z, w) * (1.0 / 6.0);
+      }
+
+      vec4 sampleBicubic(sampler2D tex, vec2 texCoords) {
+        vec2 invTexSize = 1.0 / u_texSize;
+        texCoords = texCoords * u_texSize - 0.5;
+        vec2 fxy = fract(texCoords);
+        texCoords -= fxy;
+
+        vec4 xcubic = cubic(fxy.x);
+        vec4 ycubic = cubic(fxy.y);
+
+        vec4 c = texCoords.xxyy + vec2(-0.5, 1.5).xyxy;
+        vec4 s = vec4(xcubic.xz + xcubic.yw, ycubic.xz + ycubic.yw);
+        vec4 offset = c + vec4(xcubic.yw, ycubic.yw) / s;
+        offset *= invTexSize.xxyy;
+
+        vec4 sample0 = texture2D(tex, offset.xz);
+        vec4 sample1 = texture2D(tex, offset.yz);
+        vec4 sample2 = texture2D(tex, offset.xw);
+        vec4 sample3 = texture2D(tex, offset.yw);
+
+        float sx = s.x / (s.x + s.y);
+        float sy = s.z / (s.z + s.w);
+
+        return mix(mix(sample3, sample2, sx), mix(sample1, sample0, sx), sy);
+      }
+
+      vec4 sampleTex(vec2 uv) {
+        if (u_bicubic == 1) {
+          return sampleBicubic(u_image, uv);
+        }
+        return texture2D(u_image, uv);
+      }
+
+      void main() {
+        vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
+
+        vec2 centered = uv - 0.5;
+        if (u_dstAspect > u_srcAspect) {
+          centered.y *= (u_srcAspect / u_dstAspect);
+        } else {
+          centered.x *= (u_dstAspect / u_srcAspect);
+        }
+
+        if (u_showOriginal == 1) {
+          gl_FragColor = sampleTex(centered + 0.5);
+          return;
+        }
+
+        vec2 p = centered * 2.0;
+
+        float f = u_anamorph;
+        float autoScale = 1.0;
+        if (f > 0.001) {
+          autoScale = sqrt(1.0 + f * f);
+        }
+
+        p /= (autoScale * u_zoom);
+
+        if (f > 0.001) {
+          float theta = p.x * f;
+          p.x = tan(theta) / f;
+          p.y = p.y / cos(theta);
+        }
+
+        if (abs(u_radial) > 0.001) {
+          float r2 = p.x * p.x + p.y * p.y;
+          p *= (1.0 + u_radial * r2);
+        }
+
+        vec2 srcUv = p * 0.5 + 0.5;
+
+        if (srcUv.x < 0.0 || srcUv.x > 1.0 || srcUv.y < 0.0 || srcUv.y > 1.0) {
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        } else {
+          gl_FragColor = sampleTex(srcUv);
+        }
+      }
+    `;
+
+    function initWebGL() {
+      gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+      if (!gl) {
+        showToast('WebGL no disponible en este navegador.');
+        return false;
+      }
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      };
+
+      const vs = compile(gl.VERTEX_SHADER, vsSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.useProgram(program);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1,  1, -1, -1,  1,
+        -1,  1,  1, -1,  1,  1
+      ]), gl.STATIC_DRAW);
+
+      const loc = gl.getAttribLocation(program, 'a_pos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      return true;
+    }
+
+    function getTargetDimensions() {
+      const srcAspect = imgWidth / imgHeight;
+      const isPortrait = imgHeight > imgWidth;
+      let targetAspect = srcAspect;
+
+      if (settings.aspect === '4:3') {
+        targetAspect = isPortrait ? 3 / 4 : 4 / 3;
+      } else if (settings.aspect === '16:9') {
+        targetAspect = isPortrait ? 9 / 16 : 16 / 9;
+      }
+
+      let outW = imgWidth;
+      let outH = imgHeight;
+
+      if (targetAspect > srcAspect) {
+        outH = Math.round(imgWidth / targetAspect);
+      } else {
+        outW = Math.round(imgHeight * targetAspect);
+      }
+
+      const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
+      if (outW > maxDim || outH > maxDim) {
+        const ratio = Math.min(maxDim / outW, maxDim / outH);
+        outW = Math.round(outW * ratio);
+        outH = Math.round(outH * ratio);
+      }
+
+      return { outW, outH, srcAspect, dstAspect: outW / outH };
+    }
+
+    function render() {
+      if (!gl || !texture) return;
+
+      const { outW, outH, srcAspect, dstAspect } = getTargetDimensions();
+      if (canvas.width !== outW || canvas.height !== outH) {
+        canvas.width = outW;
+        canvas.height = outH;
+      }
+
+      gl.viewport(0, 0, outW, outH);
+      gl.useProgram(program);
+
+      gl.uniform2f(gl.getUniformLocation(program, 'u_texSize'), imgWidth, imgHeight);
+      gl.uniform1f(gl.getUniformLocation(program, 'u_anamorph'), settings.anamorph);
+      gl.uniform1f(gl.getUniformLocation(program, 'u_radial'), settings.radial);
+      gl.uniform1f(gl.getUniformLocation(program, 'u_zoom'), settings.zoom);
+      gl.uniform1f(gl.getUniformLocation(program, 'u_srcAspect'), srcAspect);
+      gl.uniform1f(gl.getUniformLocation(program, 'u_dstAspect'), dstAspect);
+      gl.uniform1i(gl.getUniformLocation(program, 'u_showOriginal'), showOriginal ? 1 : 0);
+      gl.uniform1i(gl.getUniformLocation(program, 'u_bicubic'), settings.bicubic ? 1 : 0);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      metaInfo.textContent = `Original: ${imgWidth}×${imgHeight}px · Salida: ${outW}×${outH}px (${settings.aspect.toUpperCase()})`;
+    }
+
+    function enableControls(enabled) {
+      [anamorphSlider, radialSlider, zoomSlider, compareBtn, resetBtn, exportPng, exportJpg, clearPhotoBtn]
+        .forEach((el) => { el.disabled = !enabled; });
+      aspectBtns.forEach((b) => { b.disabled = !enabled; });
+    }
+
+    function loadImageBlob(blob, name, persist) {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        if (!gl && !initWebGL()) return;
+
+        imgWidth = img.naturalWidth;
+        imgHeight = img.naturalHeight;
+        originalFileName = (name || 'foto').replace(/\.[^/.]+$/, '');
+
+        const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+        let source = img;
+        if (imgWidth > maxTex || imgHeight > maxTex) {
+          const ratio = Math.min(maxTex / imgWidth, maxTex / imgHeight);
+          const tmp = document.createElement('canvas');
+          tmp.width = Math.round(imgWidth * ratio);
+          tmp.height = Math.round(imgHeight * ratio);
+          tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
+          source = tmp;
+          imgWidth = tmp.width;
+          imgHeight = tmp.height;
+        }
+
+        if (texture) gl.deleteTexture(texture);
+        texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+
+        placeholder.style.display = 'none';
+        canvas.style.display = 'block';
+        enableControls(true);
+        render();
+
+        if (persist) {
+          savePhotoToDB(blob, name || 'foto');
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('No se pudo cargar la imagen.');
+      };
+      img.src = url;
+    }
+
+    function clearCurrentPhoto() {
+      if (gl && texture) {
+        gl.deleteTexture(texture);
+        texture = null;
+      }
+      imgWidth = 0;
+      imgHeight = 0;
+      canvas.style.display = 'none';
+      placeholder.style.display = 'block';
+      metaInfo.textContent = 'Sin imagen cargada';
+      enableControls(false);
+      fileInput.value = '';
+      clearPhotoFromDB();
+    }
+
+    // ---------- UI Events (synchronous DOM updates) ----------
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      loadImageBlob(file, file.name, true);
+    });
+
+    clearPhotoBtn.addEventListener('click', () => {
+      clearCurrentPhoto();
+      showToast('Foto retirada de la sesión local.');
+    });
+
+    anamorphSlider.addEventListener('input', () => {
+      settings.anamorph = parseFloat(anamorphSlider.value);
+      valAnamorph.textContent = settings.anamorph.toFixed(2);
+      render();
+      saveSettings();
+    });
+
+    radialSlider.addEventListener('input', () => {
+      settings.radial = parseFloat(radialSlider.value);
+      valRadial.textContent = settings.radial.toFixed(2);
+      render();
+      saveSettings();
+    });
+
+    zoomSlider.addEventListener('input', () => {
+      settings.zoom = parseFloat(zoomSlider.value);
+      valZoom.textContent = settings.zoom.toFixed(2) + 'x';
+      render();
+      saveSettings();
+    });
+
+    bicubicToggle.addEventListener('change', () => {
+      settings.bicubic = bicubicToggle.checked;
+      render();
+      saveSettings();
+    });
+
+    aspectBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settings.aspect = btn.dataset.aspect;
+        syncControlsUI();
+        render();
+        saveSettings();
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settings.anamorph = parseFloat(btn.dataset.a);
+        settings.radial = parseFloat(btn.dataset.r);
+        settings.zoom = parseFloat(btn.dataset.z);
+        syncControlsUI();
+        render();
+        saveSettings();
+      });
+    });
+
+    const setCompare = (state) => {
+      if (!texture) return;
+      showOriginal = state;
+      badge.style.display = state ? 'block' : 'none';
+      render();
+    };
+    compareBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setCompare(true); });
+    compareBtn.addEventListener('pointerup', () => setCompare(false));
+    compareBtn.addEventListener('pointerleave', () => setCompare(false));
+    compareBtn.addEventListener('pointercancel', () => setCompare(false));
+
+    resetBtn.addEventListener('click', () => {
+      settings = { ...DEFAULT_SETTINGS, aspect: settings.aspect };
+      syncControlsUI();
+      render();
+      saveSettings();
+    });
+
+    function downloadImage(mime, ext, quality) {
+      if (!texture) return;
+      render();
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          showToast('Error al generar el archivo.');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${originalFileName}_corregida.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Guardado en ${ext.toUpperCase()} (${canvas.width}×${canvas.height}px)`);
+      }, mime, quality);
+    }
+
+    exportPng.addEventListener('click', () => downloadImage('image/png', 'png', 1.0));
+    exportJpg.addEventListener('click', () => downloadImage('image/jpeg', 'jpg', 1.0));
+
+    // ---------- Help Modal, SW info & Backup JSON ----------
+    function openHelpModal() {
+      helpModal.classList.add('open');
+      refreshSwInfo();
+    }
+    function closeHelpModal() {
+      helpModal.classList.remove('open');
+    }
+
+    helpBtn.addEventListener('click', openHelpModal);
+    brandBtn.addEventListener('click', openHelpModal);
+    closeHelpBtn.addEventListener('click', closeHelpModal);
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) closeHelpModal();
+    });
+
+    async function refreshSwInfo() {
+      $('verText').textContent = APP_VERSION;
+      $('dateText').textContent = APP_DATE;
+      const swCacheEl = $('swCacheText');
+      const swWarnEl = $('swWarn');
+      try {
+        if (!('caches' in window)) {
+          swCacheEl.textContent = 'no disponible';
+          swWarnEl.classList.remove('show');
+          return;
+        }
+        const keys = await caches.keys();
+        const active = keys.filter((k) => k.startsWith('widefix-v'));
+        if (active.length === 0) {
+          swCacheEl.textContent = 'sin caché activa aún';
+          swWarnEl.classList.remove('show');
+        } else {
+          const current = active.includes(EXPECTED_CACHE) ? EXPECTED_CACHE : active[active.length - 1];
+          swCacheEl.textContent = current;
+          if (current !== EXPECTED_CACHE) {
+            swWarnEl.classList.add('show');
+          } else {
+            swWarnEl.classList.remove('show');
+          }
+        }
+      } catch (_) {
+        swCacheEl.textContent = 'no disponible';
+        swWarnEl.classList.remove('show');
+      }
+    }
+
+    checkUpdateBtn.addEventListener('click', () => {
+      if (!swRegistration) {
+        showToast('Service Worker aún no registrado.');
+        return;
+      }
+      swRegistration.update()
+        .then(() => {
+          refreshSwInfo();
+          showToast('Comprobación de actualización completada.');
+        })
+        .catch(() => showToast('Sin conexión para comprobar actualizaciones.'));
+    });
+
+    exportBackupBtn.addEventListener('click', () => {
+      const payload = {
+        app: 'WideFix',
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `widefix-copia-v${APP_VERSION}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Copia de seguridad exportada.');
+    });
+
+    importBackupInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || data.app !== 'WideFix' || typeof data.settings !== 'object') {
+            showToast('Formato de copia no válido.');
+            return;
+          }
+          if (!confirm('¿Sobrescribir los ajustes actuales con la copia importada?')) {
+            return;
+          }
+          const s = data.settings;
+          settings = {
+            anamorph: typeof s.anamorph === 'number' ? Math.min(1.35, Math.max(0, s.anamorph)) : DEFAULT_SETTINGS.anamorph,
+            radial: typeof s.radial === 'number' ? Math.min(0.35, Math.max(-0.35, s.radial)) : DEFAULT_SETTINGS.radial,
+            zoom: typeof s.zoom === 'number' ? Math.min(1.4, Math.max(0.85, s.zoom)) : DEFAULT_SETTINGS.zoom,
+            aspect: ['original', '4:3', '16:9'].includes(s.aspect) ? s.aspect : DEFAULT_SETTINGS.aspect,
+            bicubic: typeof s.bicubic === 'boolean' ? s.bicubic : DEFAULT_SETTINGS.bicubic
+          };
+          saveSettings();
+          syncControlsUI();
+          render();
+          showToast('Ajustes restaurados correctamente.');
+        } catch (_) {
+          showToast('Error al leer el archivo JSON.');
+        } finally {
+          importBackupInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ---------- Install Prompt ----------
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone()) {
+        installBtn.classList.add('visible');
+      }
+    });
+
+    installBtn.addEventListener('click', () => {
+      if (!deferredInstallPrompt) return;
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      installBtn.classList.remove('visible');
+      promptEvent.prompt().catch(() => {});
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      installBtn.classList.remove('visible');
+      showToast('WideFix instalada correctamente.');
+    });
+
+    // ---------- Network Indicator ----------
+    function updateNetStatus() {
+      const online = navigator.onLine;
+      netDot.classList.toggle('offline', !online);
+      netDot.title = online ? 'Conectado' : 'Modo sin conexión (100% operativo)';
+    }
+
+    // ---------- Boot Sequence (Offline-First) ----------
+    async function bootApp() {
+      // 1. Abrir almacenamiento local
+      db = await openDB();
+
+      // 2. Leer ajustes locales
+      loadSettings();
+      syncControlsUI();
+      $('verText').textContent = APP_VERSION;
+      $('dateText').textContent = APP_DATE;
+
+      // 3. Pintar datos locales (última foto en IndexedDB si existe)
+      const saved = await loadPhotoFromDB();
+      if (saved && saved.blob) {
+        loadImageBlob(saved.blob, saved.name || 'foto', false);
+      }
+
+      // 4. Estado de red (no bloqueante)
+      updateNetStatus();
+      window.addEventListener('online', updateNetStatus);
+      window.addEventListener('offline', updateNetStatus);
+
+      // Persistencia de almacenamiento en segundo plano
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+
+    // Registro de Service Worker en load
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => { swRegistration = reg; })
+          .catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
