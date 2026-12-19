@@ -460,7 +460,7 @@
     }
     button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Bottom Action Bar: Presets menu trigger + Guardar */
+    /* Bottom Action Bar */
     .action-row {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -487,7 +487,7 @@
       margin-left: 3px;
     }
 
-    /* Hidden Presets Submenu (bottom sheet / popover) */
+    /* Hidden Presets Submenu */
     .presets-submenu {
       position: fixed;
       left: 10px;
@@ -564,7 +564,7 @@
       .ctrl-stack { gap: 5px; }
     }
 
-    /* Floating Tooltip (Long Press) */
+    /* Floating Tooltip */
     .tooltip-box {
       position: fixed;
       z-index: 200;
@@ -750,10 +750,9 @@
       <span id="menuInstallLabel">Instalar app</span><span>⬇</span>
     </button>
     <div class="menu-sep"></div>
-    <div class="menu-meta">Panoramix v1.3.0</div>
+    <div class="menu-meta">Panoramix v1.4.0</div>
   </div>
 
-  <!-- Sin accept="image/*" estricto para evitar que el selector de Android elimine la ubicación GPS -->
   <input type="file" id="fileInput" />
 
   <main>
@@ -770,7 +769,7 @@
           <circle cx="29" cy="31.5" r="2" fill="#fff"/>
         </svg>
         <span class="big-load-btn">Cargar foto</span>
-        <p>Corrige rostros y cuerpos estirados en fotos gran angular sin IA y conservando EXIF + GPS.</p>
+        <p>Carga una foto o compártela directamente desde Google Photos / Galería para editarla sin IA.</p>
       </label>
 
       <div class="photo-stage" id="photoStage">
@@ -845,13 +844,18 @@
           <strong>Panoramix</strong> corrige el estiramiento de personas en los extremos de fotos gran angular mediante <strong>proyección cilíndrica inversa en WebGL</strong> + filtro bicúbico, sin IA y 100 % offline.
         </p>
 
+        <h3>Compartir desde Google Photos / Galería</h3>
+        <p>
+          Una vez instalada como app en Android (Chrome), <strong>Panoramix</strong> aparece en el menú <strong>Compartir</strong> de Google Photos o tu Galería para abrir y editar la foto al instante. Si ya la tenías instalada de una versión anterior, desinstálala y vuelve a instalarla para que Android registre el destino de compartir.
+        </p>
+
         <h3>Gestos y controles</h3>
         <ul>
           <li><strong>Pinch zoom</strong> con dos dedos sobre la foto principal para acercar/alejar y desplazar.</li>
           <li><strong>Doble toque / doble clic</strong> en la foto principal hace <strong>zoom ×16</strong> desplazable; otro doble toque restaura el zoom.</li>
           <li><strong>Mantén pulsada la foto</strong> para ver su información <strong>EXIF completa y ubicación GPS</strong>.</li>
           <li><strong>Presets</strong> (abajo): toca para elegir; <strong>mantén pulsado</strong> un preset del submenú para marcarlo como favorito (<strong>★</strong>) por defecto.</li>
-          <li><strong>Ubicación GPS en Android:</strong> el selector de fotos de Android a veces oculta el GPS por privacidad; si falta, elige la foto desde <em>Archivos / Documentos</em>.</li>
+          <li><strong>Ubicación GPS en Android:</strong> el selector de fotos de Android a veces oculta el GPS por privacidad; si falta, elige la foto desde <em>Archivos / Documentos</em> o compártela desde Google Photos.</li>
         </ul>
 
         <h3>Copia de seguridad local (.json)</h3>
@@ -882,9 +886,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '1.3.0';
+    const APP_VERSION = '1.4.0';
     const APP_DATE = '19/12/2026';
     const EXPECTED_CACHE = 'panoramix-v' + APP_VERSION;
+    const SHARE_CACHE = 'panoramix-shared-tmp';
+    const SHARE_KEY = './_shared-photo';
     const SETTINGS_KEY = 'panoramix_settings_v3';
     const DB_NAME = 'panoramix_db_v1';
     const STORE_NAME = 'session';
@@ -927,7 +933,7 @@
     let rawXmpApp1 = null;
     let parsedExif = null;
 
-    // Viewport Zoom & Pan state (Main photo)
+    // Viewport Zoom & Pan state
     let viewScale = 1;
     let viewTx = 0;
     let viewTy = 0;
@@ -981,6 +987,26 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
+    // ---------- Share Target Consumer ----------
+    async function consumeSharedPhoto() {
+      try {
+        if (!('caches' in window)) return null;
+        const shareCache = await caches.open(SHARE_CACHE);
+        const res = await shareCache.match(SHARE_KEY);
+        if (!res) return null;
+        const blob = await res.blob();
+        const rawName = res.headers.get('X-Shared-Filename');
+        const name = rawName ? decodeURIComponent(rawName) : 'compartida.jpg';
+        await shareCache.delete(SHARE_KEY);
+        if (window.location.search.includes('shared=')) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+        return { blob, name };
+      } catch (_) {
+        return null;
+      }
+    }
+
     // ---------- Robust Pure-JS EXIF + GPS + XMP Parser & JPEG Injector ----------
     function parseXmpGps(xmpStr) {
       const parseCoord = (str) => {
@@ -1021,7 +1047,6 @@
 
       let offset = 2;
       while (offset + 4 < bytes.length) {
-        // Skip any 0xFF padding bytes
         while (offset < bytes.length && bytes[offset] !== 0xFF) offset++;
         while (offset < bytes.length && bytes[offset] === 0xFF) offset++;
         if (offset >= bytes.length) break;
@@ -1029,22 +1054,19 @@
         const marker = bytes[offset];
         offset++;
 
-        // Standalone markers without length
         if (marker === 0x00 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
           continue;
         }
-        if (marker === 0xDA || marker === 0xD9) break; // SOS or EOI
+        if (marker === 0xDA || marker === 0xD9) break;
 
         if (offset + 2 > bytes.length) break;
         const segLen = view.getUint16(offset, false);
         if (segLen < 2 || offset + segLen > bytes.length) break;
 
-        const segStart = offset - 2; // points to FF <marker>
         const payloadStart = offset + 2;
         const payloadLen = segLen - 2;
 
         if (marker === 0xE1 && payloadLen > 8) {
-          // Check Exif  
           if (
             !rawApp1 &&
             bytes[payloadStart] === 0x45 && bytes[payloadStart + 1] === 0x78 &&
@@ -1190,7 +1212,6 @@
               }
             }
           } else if (!rawXmp && payloadLen > 29) {
-            // Check XMP APP1 ("http://ns.adobe.com/xap/1.0/ ")
             const hdr = String.fromCharCode(...bytes.subarray(payloadStart, payloadStart + 28));
             if (hdr === 'http://ns.adobe.com/xap/1.0/') {
               const segCopy = new Uint8Array(2 + segLen);
@@ -1224,7 +1245,6 @@
       const view = new DataView(buf);
       if (src.length < 4 || src[0] !== 0xFF || src[1] !== 0xD8) return jpegBlob;
 
-      // Skip canvas-generated APP0 (JFIF) or APP1 right after SOI so Exif APP1 is cleanly first
       let bodyStart = 2;
       while (bodyStart + 4 < src.length && src[bodyStart] === 0xFF) {
         const m = src[bodyStart + 1];
@@ -1291,7 +1311,7 @@
       });
     }
 
-    // ---------- Viewport Zoom & Pan (Main Photo) ----------
+    // ---------- Viewport Zoom & Pan ----------
     function applyViewTransform() {
       if (!texture) return;
       const wrapW = mainPhotoWrap.clientWidth || 1;
@@ -1321,7 +1341,6 @@
       applyViewTransform();
     }
 
-    // Pinch + Pan + Double-Tap x16 + Long-Press EXIF on mainPhotoWrap
     const activePointers = new Map();
     let pinchStartDist = 0;
     let pinchStartScale = 1;
@@ -1357,9 +1376,7 @@
 
     mainPhotoWrap.addEventListener('pointerdown', (e) => {
       if (!texture) return;
-      if (tooltipBox.classList.contains('show')) {
-        hideTooltip();
-      }
+      if (tooltipBox.classList.contains('show')) hideTooltip();
       mainPhotoWrap.setPointerCapture(e.pointerId);
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -1433,7 +1450,6 @@
       activePointers.delete(e.pointerId);
 
       if (activePointers.size === 1) {
-        // Transition smoothly from 2-finger pinch to 1-finger pan
         const [remId, remPt] = activePointers.entries().next().value;
         dragPointerId = remId;
         dragStartX = remPt.x;
@@ -1465,15 +1481,12 @@
           lastTapY = e.clientY;
         }
       }
-      if (activePointers.size === 0) {
-        dragPointerId = null;
-      }
+      if (activePointers.size === 0) dragPointerId = null;
     }
 
     mainPhotoWrap.addEventListener('pointerup', handlePhotoPointerUp);
     mainPhotoWrap.addEventListener('pointercancel', handlePhotoPointerUp);
 
-    // Mouse wheel zoom support on desktop
     mainPhotoWrap.addEventListener('wheel', (e) => {
       if (!texture) return;
       e.preventDefault();
@@ -1539,9 +1552,7 @@
       showToast('Favorito: ' + preset.label + ' ★');
     }
 
-    function closePresetsSubmenu() {
-      presetsSubmenu.classList.remove('open');
-    }
+    function closePresetsSubmenu() { presetsSubmenu.classList.remove('open'); }
 
     function renderPresetsSubmenu() {
       presetsListEl.innerHTML = '';
@@ -1654,7 +1665,7 @@
       }
     }
 
-    // ---------- Long-Press Tooltip System (UI Controls + EXIF Card) ----------
+    // ---------- Long-Press Tooltips ----------
     let lpTimer = null;
     let lpStartX = 0;
     let lpStartY = 0;
@@ -2240,7 +2251,7 @@
       reader.readAsText(file);
     });
 
-    // ---------- Install Prompt (Inside Top Menu) ----------
+    // ---------- Install Prompt ----------
     function isStandalone() {
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
@@ -2300,9 +2311,16 @@
       $('verText').textContent = APP_VERSION;
       $('dateText').textContent = APP_DATE;
 
-      const saved = await loadPhotoFromDB();
-      if (saved && saved.blob) {
-        loadImageBlob(saved.blob, saved.name || 'foto', false);
+      // 1. Prioridad: si se compartió una foto desde Google Photos / Galería
+      const shared = await consumeSharedPhoto();
+      if (shared && shared.blob) {
+        loadImageBlob(shared.blob, shared.name, true);
+      } else {
+        // 2. Si no, restaurar última foto local de IndexedDB
+        const saved = await loadPhotoFromDB();
+        if (saved && saved.blob) {
+          loadImageBlob(saved.blob, saved.name || 'foto', false);
+        }
       }
 
       updateNetStatus();

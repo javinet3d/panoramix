@@ -1,4 +1,6 @@
-const CACHE_NAME = 'panoramix-v1.3.0';
+const CACHE_NAME = 'panoramix-v1.4.0';
+const SHARE_CACHE = 'panoramix-shared-tmp';
+const SHARE_KEY = './_shared-photo';
 const CORE_ASSETS = ['./index.html', './manifest.json'];
 const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
@@ -55,7 +57,9 @@ self.addEventListener('activate', (event) => {
     if (hasIndex) {
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== SHARE_CACHE)
+          .map((k) => caches.delete(k))
       );
     }
     await self.clients.claim();
@@ -64,9 +68,29 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
+
+  // Web Share Target: recibe fotos compartidas desde Google Photos / Galería
+  if (req.method === 'POST' && url.origin === self.location.origin && url.pathname.endsWith('/share-target')) {
+    event.respondWith((async () => {
+      try {
+        const formData = await req.formData();
+        const file = formData.get('photo');
+        if (file && typeof file.arrayBuffer === 'function') {
+          const shareCache = await caches.open(SHARE_CACHE);
+          const headers = new Headers({
+            'Content-Type': file.type || 'image/jpeg',
+            'X-Shared-Filename': encodeURIComponent(file.name || 'compartida.jpg')
+          });
+          await shareCache.put(SHARE_KEY, new Response(file, { headers }));
+        }
+      } catch (_) {}
+      return Response.redirect('./index.html?shared=1', 303);
+    })());
+    return;
+  }
+
+  if (req.method !== 'GET') return;
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (isExternalBypass(url)) return;
 
