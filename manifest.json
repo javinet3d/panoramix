@@ -1,7 +1,7 @@
 {
   "name": "Panoramix — Corrector Gran Angular",
   "short_name": "Panoramix",
-  "description": "Corrige personas estiradas en bordes de fotos gran angular sin IA, 100% offline y a resolución nativa.",
+  "description": "Corrige personas estiradas en bordes de fotos gran angular sin IA, 100% offline, conservando EXIF y resolución nativa.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

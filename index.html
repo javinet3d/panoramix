@@ -24,23 +24,33 @@
       --ok: #22c55e;
       --warn: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
     html, body {
       height: 100dvh;
       width: 100%;
+      max-width: 100vw;
       overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      user-select: none;
     }
     body {
       display: flex;
       flex-direction: column;
     }
 
-    /* Compact Header */
+    /* Header */
     header {
-      height: 48px;
+      height: 46px;
+      width: 100%;
+      max-width: 100vw;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       padding: 0 10px;
@@ -49,6 +59,8 @@
       justify-content: space-between;
       gap: 6px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 30;
     }
     .brand {
       display: flex;
@@ -59,42 +71,30 @@
       background: none;
       border: none;
       color: inherit;
-      padding: 3px 4px;
+      padding: 2px 4px;
       border-radius: 8px;
       text-align: left;
     }
-    .brand:hover { background: rgba(255,255,255,0.06); }
     .brand-logo {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       flex-shrink: 0;
       border-radius: 8px;
       display: block;
     }
-    .brand-title {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
     .brand-title strong {
-      font-size: 0.96rem;
-      line-height: 1.1;
+      font-size: 0.98rem;
       letter-spacing: 0.01em;
       background: linear-gradient(90deg, #38bdf8, #f472b6, #fbbf24);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
     }
-    .brand-title span {
-      font-size: 0.66rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .status-dot {
@@ -112,8 +112,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       height: 32px;
-      padding: 0 9px;
-      font-size: 0.78rem;
+      padding: 0 10px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -121,7 +121,6 @@
       justify-content: center;
       gap: 4px;
       white-space: nowrap;
-      user-select: none;
     }
     .h-btn:hover { background: #332c5e; }
     .h-btn.accent {
@@ -129,23 +128,68 @@
       border-color: var(--accent);
       color: #fff;
     }
-    .h-btn.accent:hover { background: var(--accent-hover); }
-    .h-btn.install-btn {
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
-      border-color: transparent;
-      color: #fff;
-      display: none;
+    .h-btn.menu-btn {
+      width: 34px;
+      padding: 0;
+      font-size: 1.05rem;
     }
-    .h-btn.install-btn.visible { display: inline-flex; }
+
+    /* Dropdown Menu */
+    .menu-dropdown {
+      position: fixed;
+      top: 50px;
+      right: 10px;
+      width: 210px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 90;
+    }
+    .menu-dropdown.open { display: flex; }
+    .menu-item {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .menu-item:hover { background: var(--panel-2); }
+    .menu-item.install-highlight {
+      background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(139,92,246,0.28));
+      border: 1px solid rgba(244,114,182,0.45);
+    }
+    .menu-sep { height: 1px; background: var(--border); margin: 2px 4px; }
+    .menu-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding: 4px 10px;
+    }
 
     input[type="file"] { display: none; }
 
-    /* Single-screen Main Layout */
+    /* Single-screen Main Grid — strict minmax(0, 1fr) to prevent any horizontal overflow */
     main {
       flex: 1;
       min-height: 0;
+      min-width: 0;
+      width: 100%;
+      max-width: 100vw;
       display: grid;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: 300px minmax(0, 1fr);
       overflow: hidden;
     }
 
@@ -153,11 +197,12 @@
       order: 2;
       min-width: 0;
       min-height: 0;
+      width: 100%;
+      height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 8px;
       position: relative;
       overflow: hidden;
       background: radial-gradient(circle at center, #201a42 0%, #100e20 100%);
@@ -166,6 +211,7 @@
       position: relative;
       width: 100%;
       height: 100%;
+      min-width: 0;
       min-height: 0;
       display: flex;
       align-items: center;
@@ -178,69 +224,61 @@
       max-height: 100%;
       width: auto;
       height: auto;
+      object-fit: contain;
       border-radius: 8px;
       border: 1px solid var(--border);
-      box-shadow: 0 8px 26px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       background: #000;
+      touch-action: none;
     }
 
-    /* Empty State with Prominent Load Button */
+    /* Empty State */
     .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 22px 20px;
+      gap: 10px;
+      padding: 20px 18px;
       border: 2px dashed var(--border);
       border-radius: 16px;
-      background: rgba(28, 24, 54, 0.72);
+      background: rgba(28, 24, 54, 0.75);
       text-align: center;
-      max-width: 340px;
+      max-width: min(320px, 92%);
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .empty-state:hover {
-      border-color: var(--accent);
-      background: rgba(39, 34, 74, 0.85);
     }
     .empty-state p {
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--muted);
       line-height: 1.4;
     }
     .big-load-btn {
       background: linear-gradient(135deg, #0ea5e9, #6366f1);
       color: #fff;
-      border: none;
-      padding: 11px 22px;
+      padding: 10px 20px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
     }
 
     .badge {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(15, 12, 34, 0.82);
+      top: 6px;
+      left: 6px;
+      background: rgba(15, 12, 34, 0.85);
       border: 1px solid var(--border);
       color: #fff;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       pointer-events: none;
       display: none;
     }
     .meta-pill {
       position: absolute;
-      bottom: 8px;
+      bottom: 6px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 12, 34, 0.78);
@@ -248,56 +286,73 @@
       color: var(--muted);
       padding: 2px 10px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       pointer-events: none;
       display: none;
     }
 
-    /* Compact Controls Panel / Dock */
+    /* Controls Dock — strict min-width: 0 everywhere */
     .controls {
       order: 1;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
-      min-height: 0;
-      overflow-y: auto;
+      overflow: hidden;
     }
     .ctrl-stack {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
+      min-width: 0;
+      width: 100%;
     }
 
-    /* Presets Bar + Default Star */
+    /* Presets Bar */
     .preset-section {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      min-width: 0;
+      width: 100%;
     }
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.74rem;
+      gap: 6px;
+      font-size: 0.72rem;
       color: var(--muted);
+      min-width: 0;
     }
     .default-tag {
       font-size: 0.7rem;
       color: var(--gold);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .preset-bar {
       display: flex;
       align-items: center;
       gap: 5px;
+      min-width: 0;
+      width: 100%;
     }
     .preset-chips {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       display: flex;
       gap: 5px;
       overflow-x: auto;
@@ -311,14 +366,12 @@
       border: 1px solid var(--border);
       padding: 5px 9px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
-      user-select: none;
     }
-    .chip:hover { background: #342d61; }
     .chip.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -344,55 +397,81 @@
       background: rgba(251, 191, 36, 0.12);
     }
 
-    /* Slim Sliders */
+    /* Sliders */
     .slider-row {
       display: grid;
-      grid-template-columns: 74px 1fr 40px;
+      grid-template-columns: 52px minmax(0, 1fr) 38px;
       align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
+      gap: 6px;
+      font-size: 0.75rem;
+      width: 100%;
+      min-width: 0;
     }
     .slider-row span { color: var(--muted); white-space: nowrap; }
     .slider-row strong {
       color: var(--text);
       text-align: right;
       font-variant-numeric: tabular-nums;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
     }
     input[type="range"] {
       width: 100%;
+      min-width: 0;
       accent-color: var(--accent);
       cursor: pointer;
       height: 18px;
     }
 
-    /* Aspect + Utility Row */
-    .inline-row {
+    /* Options Row (EXIF checkbox + HD + Reset + Clear) */
+    .opts-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      width: 100%;
+      min-width: 0;
     }
-    .seg-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      flex: 1;
+    .exif-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      cursor: pointer;
+      min-width: 0;
+      white-space: nowrap;
     }
+    .exif-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mini-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     button.btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 8px;
+      padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
-      user-select: none;
       white-space: nowrap;
     }
-    button.btn:hover:not(:disabled) { background: #342d61; }
     button.btn.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -402,55 +481,107 @@
       background: linear-gradient(135deg, #0ea5e9, #6366f1);
       border-color: transparent;
       color: #fff;
+      font-size: 0.82rem;
+      padding: 8px 10px;
     }
-    button.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
     button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .export-row {
+    /* Action Row: Original + Guardar */
+    .action-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1.4fr;
       gap: 6px;
+      width: 100%;
+      min-width: 0;
     }
 
-    /* Mobile Single-Screen Layout (Zero Page Scroll) */
+    /* Mobile Single-Screen Layout */
     @media (max-width: 860px) {
       main {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
       }
       .workspace {
         order: 1;
-        padding: 8px;
+        padding: 6px 8px;
       }
       .controls {
         order: 2;
         border-right: none;
         border-top: 1px solid var(--border);
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
         gap: 6px;
-        overflow-y: visible;
       }
       .ctrl-stack { gap: 6px; }
-      .brand-title span { display: none; }
+    }
+
+    /* Floating Tooltip (Long Press) */
+    .tooltip-box {
+      position: fixed;
+      z-index: 200;
+      max-width: min(320px, calc(100vw - 20px));
+      background: rgba(18, 15, 42, 0.96);
+      color: #f5f3ff;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.76rem;
+      line-height: 1.42;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s, transform 0.14s;
+    }
+    .tooltip-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .tooltip-box.interactive {
+      pointer-events: auto;
+    }
+    .tooltip-title {
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tooltip-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 10px;
+      font-size: 0.74rem;
+    }
+    .tooltip-grid .k { color: var(--muted); white-space: nowrap; }
+    .tooltip-grid .v { color: #fff; word-break: break-word; }
+    .tooltip-hint {
+      margin-top: 6px;
+      font-size: 0.67rem;
+      color: var(--muted);
+      text-align: right;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: 56px;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       background: #1f1a3d;
       color: #fff;
       border: 1px solid var(--accent);
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s, transform 0.18s;
-      z-index: 150;
+      z-index: 160;
       max-width: 92vw;
       white-space: nowrap;
       overflow: hidden;
@@ -475,40 +606,40 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 460px;
+      max-width: 450px;
       max-height: 86dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .modal-header {
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .modal-header h2 { font-size: 0.96rem; }
+    .modal-header h2 { font-size: 0.95rem; }
     .modal-body {
       padding: 12px 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      font-size: 0.83rem;
-      line-height: 1.48;
+      font-size: 0.82rem;
+      line-height: 1.46;
       color: #dad6f5;
     }
-    .modal-body h3 { font-size: 0.85rem; color: #fff; margin-top: 2px; }
+    .modal-body h3 { font-size: 0.84rem; color: #fff; margin-top: 2px; }
     .modal-body ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
     .box {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .box select {
       background: var(--bg);
@@ -533,7 +664,7 @@
     .modal-footer {
       border-top: 1px solid var(--border);
       padding: 10px 14px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--muted);
       display: flex;
       flex-direction: column;
@@ -554,7 +685,7 @@
 </head>
 <body>
   <header>
-    <button class="brand" id="brandBtn" type="button" aria-label="Ayuda de Panoramix">
+    <button class="brand" id="brandBtn" type="button" data-tooltip="Panoramix: pulsa para abrir ayuda y ajustes.">
       <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
         <rect width="64" height="64" rx="16" fill="#2e1a66"/>
         <path d="M10 22 Q32 6 54 22" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
@@ -565,19 +696,26 @@
         <circle cx="32" cy="34" r="4.5" fill="#38bdf8"/>
         <circle cx="29" cy="31.5" r="2" fill="#fff"/>
       </svg>
-      <div class="brand-title">
-        <strong>Panoramix</strong>
-        <span>Gran Angular · Sin IA</span>
-      </div>
+      <div class="brand-title"><strong>Panoramix</strong></div>
     </button>
 
     <div class="header-actions">
-      <span class="status-dot" id="netDot" title="Conectado"></span>
-      <label class="h-btn accent" for="fileInput">Cargar</label>
-      <button class="h-btn install-btn" id="installBtn" type="button">Instalar</button>
-      <button class="h-btn" id="helpBtn" type="button" aria-label="Ayuda y ajustes">?</button>
+      <span class="status-dot" id="netDot" data-tooltip="Indicador de conexión (verde: online, ámbar: modo offline)."></span>
+      <label class="h-btn accent" for="fileInput" data-tooltip="Cargar una foto nueva desde tu dispositivo.">Cargar</label>
+      <button class="h-btn menu-btn" id="menuBtn" type="button" aria-label="Menú" data-tooltip="Abre el menú con Ayuda e Instalar app.">☰</button>
     </div>
   </header>
+
+  <div class="menu-dropdown" id="menuDropdown">
+    <button class="menu-item" id="menuHelpBtn" type="button">
+      <span>Ayuda y ajustes</span><span>?</span>
+    </button>
+    <button class="menu-item" id="menuInstallBtn" type="button">
+      <span id="menuInstallLabel">Instalar app</span><span>⬇</span>
+    </button>
+    <div class="menu-sep"></div>
+    <div class="menu-meta" id="menuVerMeta">Panoramix v1.2.0</div>
+  </div>
 
   <input type="file" id="fileInput" accept="image/*" />
 
@@ -585,7 +723,7 @@
     <section class="workspace">
       <div class="canvas-wrap" id="canvasWrap">
         <label class="empty-state" id="emptyState" for="fileInput">
-          <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="16" fill="#2e1a66"/>
             <path d="M10 22 Q32 6 54 22" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
             <rect x="10" y="20" width="44" height="28" rx="9" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2.5"/>
@@ -596,7 +734,7 @@
             <circle cx="29" cy="31.5" r="2" fill="#fff"/>
           </svg>
           <span class="big-load-btn">Cargar foto</span>
-          <p>Corrige rostros y cuerpos estirados en los bordes de fotos gran angular, sin IA y a resolución nativa.</p>
+          <p>Corrige rostros y cuerpos estirados en fotos gran angular sin IA y conservando EXIF.</p>
         </label>
 
         <canvas id="glCanvas" style="display:none;"></canvas>
@@ -609,49 +747,49 @@
       <div class="ctrl-stack">
         <div class="preset-section">
           <div class="section-head">
-            <span>Presets automáticos</span>
+            <span>Presets</span>
             <span class="default-tag" id="defaultTag">★ Defecto: Auto</span>
           </div>
           <div class="preset-bar">
             <div class="preset-chips" id="presetChips"></div>
-            <button class="star-btn" id="setDefaultBtn" type="button" title="Establecer este preset como predeterminado">★</button>
+            <button class="star-btn" id="setDefaultBtn" type="button" data-tooltip="Fija el preset seleccionado como predeterminado al cargar fotos nuevas.">★</button>
           </div>
         </div>
 
-        <div class="slider-row">
+        <div class="slider-row" data-tooltip="Corrige el estiramiento horizontal de personas en los bordes (proyección cilíndrica).">
           <span>Bordes</span>
           <input type="range" id="anamorph" min="0" max="1.35" step="0.01" value="0.65" disabled />
           <strong id="valAnamorph">0.65</strong>
         </div>
 
-        <div class="slider-row">
+        <div class="slider-row" data-tooltip="Ajusta la curvatura radial de la lente (efecto barril o cojín).">
           <span>Barril</span>
           <input type="range" id="radial" min="-0.35" max="0.35" step="0.01" value="0.00" disabled />
           <strong id="valRadial">0.00</strong>
         </div>
 
-        <div class="slider-row">
+        <div class="slider-row" data-tooltip="Zoom adicional para reencuadrar la imagen corregida.">
           <span>Zoom</span>
           <input type="range" id="zoom" min="0.85" max="1.40" step="0.01" value="1.00" disabled />
           <strong id="valZoom">1.00x</strong>
         </div>
 
-        <div class="inline-row">
-          <div class="seg-group">
-            <button class="btn aspect-btn active" type="button" data-aspect="original" disabled>Orig</button>
-            <button class="btn aspect-btn" type="button" data-aspect="4:3" disabled>4:3</button>
-            <button class="btn aspect-btn" type="button" data-aspect="16:9" disabled>16:9</button>
+        <div class="opts-row">
+          <label class="exif-check" data-tooltip="Conserva los metadatos EXIF originales (cámara, fecha, exposición y ubicación GPS) al guardar la foto.">
+            <input type="checkbox" id="keepExifCheck" checked />
+            <span>Conservar EXIF</span>
+          </label>
+          <div class="mini-btns">
+            <button class="btn" id="bicubicBtn" type="button" data-tooltip="Activa el filtro bicúbico Catmull-Rom para máxima nitidez.">HD</button>
+            <button class="btn" id="resetBtn" type="button" disabled data-tooltip="Restablece los valores al preset por defecto.">Reset</button>
+            <button class="btn" id="clearPhotoBtn" type="button" disabled data-tooltip="Quita la foto actual de la sesión.">✕</button>
           </div>
-          <button class="btn" id="bicubicBtn" type="button" title="Filtro bicúbico de máxima nitidez">HD</button>
-          <button class="btn" id="resetBtn" type="button" disabled title="Aplicar preset por defecto">Reset</button>
-          <button class="btn" id="clearPhotoBtn" type="button" disabled title="Quitar foto">✕</button>
         </div>
       </div>
 
-      <div class="export-row">
-        <button class="btn" id="compareBtn" type="button" disabled>Original</button>
-        <button class="btn primary" id="exportPng" type="button" disabled>PNG</button>
-        <button class="btn primary" id="exportJpg" type="button" disabled>JPG 100%</button>
+      <div class="action-row">
+        <button class="btn" id="compareBtn" type="button" disabled data-tooltip="Mantén pulsado para comparar con la foto original sin corregir.">Original</button>
+        <button class="btn primary" id="saveBtn" type="button" disabled data-tooltip="Guarda la foto corregida a resolución nativa (con EXIF si está marcado).">Guardar</button>
       </div>
     </aside>
   </main>
@@ -664,21 +802,21 @@
       </div>
       <div class="modal-body">
         <p>
-          <strong>Panoramix</strong> corrige el estiramiento de personas en los extremos de fotos gran angular mediante <strong>proyección cilíndrica inversa en WebGL</strong> + filtro bicúbico Catmull-Rom, sin IA y 100 % offline.
+          <strong>Panoramix</strong> corrige el estiramiento de personas en los extremos de fotos gran angular mediante <strong>proyección cilíndrica inversa en WebGL</strong> + filtro bicúbico, sin IA y 100 % offline.
         </p>
 
         <h3>Preset automático por defecto</h3>
         <div class="box">
-          <label for="defaultPresetSelect" style="font-size:0.78rem;color:var(--muted);">Se aplica automáticamente al cargar una foto nueva:</label>
+          <label for="defaultPresetSelect" style="font-size:0.76rem;color:var(--muted);">Se aplica automáticamente al cargar una foto nueva:</label>
           <select id="defaultPresetSelect"></select>
         </div>
 
-        <h3>Uso rápido</h3>
+        <h3>Consejos y atajos</h3>
         <ul>
-          <li>Pulsa <strong>Cargar</strong> (arriba o en el centro) para abrir una foto del móvil.</li>
-          <li>Elige un <strong>preset automático</strong> (<code>Auto</code> adapta la corrección al formato de tu foto) y pulsa <strong>★</strong> para fijarlo como predeterminado.</li>
-          <li>Mantén pulsado <strong>Original</strong> para comparar antes y después.</li>
-          <li><strong>HD</strong> activa/desactiva la interpolación bicúbica para máxima nitidez al exportar.</li>
+          <li><strong>Mantén pulsada la foto</strong> para ver toda su información <strong>EXIF</strong> principal (cámara, fecha, lente, exposición y <strong>ubicación GPS</strong>).</li>
+          <li><strong>Mantén pulsado cualquier botón o control</strong> para ver su ayuda rápida (tooltip).</li>
+          <li>Marca <strong>Conservar EXIF</strong> para incrustar los datos originales (incluida la ubicación GPS) al pulsar <strong>Guardar</strong>.</li>
+          <li>Pulsa <strong>★</strong> junto a un preset para fijarlo como predeterminado.</li>
         </ul>
 
         <h3>Copia de seguridad local (.json)</h3>
@@ -705,24 +843,25 @@
     </div>
   </div>
 
+  <div class="tooltip-box" id="tooltipBox"></div>
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.2.0';
     const APP_DATE = '19/12/2026';
     const EXPECTED_CACHE = 'panoramix-v' + APP_VERSION;
-    const SETTINGS_KEY = 'panoramix_settings_v1';
+    const SETTINGS_KEY = 'panoramix_settings_v2';
     const DB_NAME = 'panoramix_db_v1';
     const STORE_NAME = 'session';
 
     const PRESETS = [
-      { id: 'auto',   label: 'Auto',       auto: true },
-      { id: 'group',  label: 'Grupo 0.6x', anamorph: 0.65, radial:  0.00, zoom: 1.00 },
-      { id: 'ultra',  label: 'Ultra 0.5x', anamorph: 0.88, radial: -0.04, zoom: 1.00 },
-      { id: 'selfie', label: 'Selfie',     anamorph: 0.78, radial: -0.08, zoom: 1.04 },
-      { id: 'soft',   label: 'Suave',      anamorph: 0.42, radial:  0.00, zoom: 1.00 },
-      { id: 'arch',   label: 'Edificios',  anamorph: 0.50, radial: -0.10, zoom: 1.02 },
-      { id: 'none',   label: 'Sin efecto', anamorph: 0.00, radial:  0.00, zoom: 1.00 }
+      { id: 'auto',   label: 'Auto',       auto: true, tip: 'Calcula automáticamente la corrección según la proporción y orientación de la foto.' },
+      { id: 'group',  label: 'Grupo 0.6x', anamorph: 0.65, radial:  0.00, zoom: 1.00, tip: 'Ideal para fotos de grupo con lente gran angular estándar (0.6x).' },
+      { id: 'ultra',  label: 'Ultra 0.5x', anamorph: 0.88, radial: -0.04, zoom: 1.00, tip: 'Corrección fuerte para ultra gran angular 0.5x con personas cerca de los bordes.' },
+      { id: 'selfie', label: 'Selfie',     anamorph: 0.78, radial: -0.08, zoom: 1.04, tip: 'Suaviza caras estiradas y deformación de lente en selfies grupales.' },
+      { id: 'soft',   label: 'Suave',      anamorph: 0.42, radial:  0.00, zoom: 1.00, tip: 'Corrección sutil para gran angular moderado.' },
+      { id: 'arch',   label: 'Edificios',  anamorph: 0.50, radial: -0.10, zoom: 1.02, tip: 'Reduce curvatura de lente manteniendo proporciones naturales.' },
+      { id: 'none',   label: 'Sin efecto', anamorph: 0.00, radial:  0.00, zoom: 1.00, tip: 'Deja la foto sin deformación (valores a cero).' }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -731,8 +870,8 @@
       anamorph: 0.65,
       radial: 0.00,
       zoom: 1.00,
-      aspect: 'original',
-      bicubic: true
+      bicubic: true,
+      keepExif: true
     };
 
     let settings = { ...DEFAULT_SETTINGS };
@@ -747,6 +886,10 @@
     let imgHeight = 0;
     let showOriginal = false;
     let originalFileName = 'foto';
+    let originalMime = 'image/jpeg';
+    let originalFileSize = 0;
+    let rawExifApp1 = null; // Patched Uint8Array of APP1 Exif segment (Orientation=1)
+    let parsedExif = null;
 
     const $ = (id) => document.getElementById(id);
     const fileInput = $('fileInput');
@@ -756,8 +899,11 @@
     const metaInfo = $('metaInfo');
     const badge = $('badge');
     const netDot = $('netDot');
-    const installBtn = $('installBtn');
-    const helpBtn = $('helpBtn');
+    const menuBtn = $('menuBtn');
+    const menuDropdown = $('menuDropdown');
+    const menuHelpBtn = $('menuHelpBtn');
+    const menuInstallBtn = $('menuInstallBtn');
+    const menuInstallLabel = $('menuInstallLabel');
     const brandBtn = $('brandBtn');
     const helpModal = $('helpModal');
     const closeHelpBtn = $('closeHelpBtn');
@@ -768,6 +914,8 @@
     const presetChipsEl = $('presetChips');
     const setDefaultBtn = $('setDefaultBtn');
     const defaultTag = $('defaultTag');
+    const keepExifCheck = $('keepExifCheck');
+    const tooltipBox = $('tooltipBox');
     const toastEl = $('toast');
 
     const anamorphSlider = $('anamorph');
@@ -777,12 +925,10 @@
     const valRadial = $('valRadial');
     const valZoom = $('valZoom');
 
-    const aspectBtns = Array.from(document.querySelectorAll('.aspect-btn'));
     const bicubicBtn = $('bicubicBtn');
     const compareBtn = $('compareBtn');
     const resetBtn = $('resetBtn');
-    const exportPng = $('exportPng');
-    const exportJpg = $('exportJpg');
+    const saveBtn = $('saveBtn');
 
     let toastTimer = null;
     function showToast(msg) {
@@ -790,6 +936,170 @@
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    // ---------- Pure-JS EXIF Parser & APP1 Patcher (Zero Dependencies) ----------
+    function parseAndExtractExif(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      if (bytes.length < 12 || view.getUint16(0, false) !== 0xFFD8) {
+        return { rawApp1: null, info: null };
+      }
+
+      let offset = 2;
+      while (offset + 4 < bytes.length) {
+        if (bytes[offset] !== 0xFF) break;
+        const marker = bytes[offset + 1];
+        if (marker === 0xDA || marker === 0xD9) break; // SOS or EOI
+        const segLen = view.getUint16(offset + 2, false);
+        if (segLen < 2 || offset + 2 + segLen > bytes.length) break;
+
+        if (marker === 0xE1 && segLen > 14) {
+          // Check "Exif  "
+          if (
+            bytes[offset + 4] === 0x45 && bytes[offset + 5] === 0x78 &&
+            bytes[offset + 6] === 0x69 && bytes[offset + 7] === 0x66 &&
+            bytes[offset + 8] === 0x00 && bytes[offset + 9] === 0x00
+          ) {
+            const segCopy = bytes.slice(offset, offset + 2 + segLen);
+            const segView = new DataView(segCopy.buffer, segCopy.byteOffset, segCopy.byteLength);
+            const tiffStart = 10;
+            const endian = segView.getUint16(tiffStart, false);
+            const le = endian === 0x4949;
+            if (!le && endian !== 0x4D4D) return { rawApp1: null, info: null };
+
+            const getU16 = (p) => (p + 2 <= segCopy.length ? segView.getUint16(p, le) : 0);
+            const getU32 = (p) => (p + 4 <= segCopy.length ? segView.getUint32(p, le) : 0);
+            const getAscii = (p, n) => {
+              let s = '';
+              const end = Math.min(p + n, segCopy.length);
+              for (let i = p; i < end; i++) {
+                if (segCopy[i] === 0) break;
+                s += String.fromCharCode(segCopy[i]);
+              }
+              return s.trim();
+            };
+            const getRational = (p) => {
+              const num = getU32(p);
+              const den = getU32(p + 4);
+              return den ? num / den : 0;
+            };
+
+            const typeSizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+
+            function readIFD(ifdRel, patchOrientation) {
+              const res = {};
+              const base = tiffStart + ifdRel;
+              if (base + 2 > segCopy.length) return res;
+              const count = getU16(base);
+              for (let i = 0; i < count; i++) {
+                const ent = base + 2 + i * 12;
+                if (ent + 12 > segCopy.length) break;
+                const tag = getU16(ent);
+                const type = getU16(ent + 2);
+                const num = getU32(ent + 4);
+                const sz = (typeSizes[type] || 1) * num;
+                const valPos = sz <= 4 ? ent + 8 : tiffStart + getU32(ent + 8);
+                if (valPos < 0 || valPos >= segCopy.length) continue;
+
+                // Patch Orientation tag (0x0112) to 1 in segCopy so exported JPEG is upright
+                if (patchOrientation && tag === 0x0112 && type === 3) {
+                  segView.setUint16(ent + 8, 1, le);
+                }
+
+                if (type === 2) {
+                  res[tag] = getAscii(valPos, num);
+                } else if (type === 3) {
+                  res[tag] = num === 1 ? getU16(valPos) : Array.from({ length: num }, (_, k) => getU16(valPos + k * 2));
+                } else if (type === 4) {
+                  res[tag] = num === 1 ? getU32(valPos) : Array.from({ length: num }, (_, k) => getU32(valPos + k * 4));
+                } else if (type === 5) {
+                  res[tag] = num === 1 ? getRational(valPos) : Array.from({ length: num }, (_, k) => getRational(valPos + k * 8));
+                } else if (type === 1) {
+                  res[tag] = num === 1 ? segCopy[valPos] : Array.from({ length: num }, (_, k) => segCopy[valPos + k]);
+                }
+              }
+              return res;
+            }
+
+            const ifd0Off = getU32(tiffStart + 4);
+            const ifd0 = readIFD(ifd0Off, true);
+            const exifIfd = ifd0[0x8769] ? readIFD(ifd0[0x8769], false) : {};
+            const gpsIfd = ifd0[0x8825] ? readIFD(ifd0[0x8825], false) : {};
+
+            // Format GPS coordinates
+            let gpsText = null;
+            let altText = null;
+            if (Array.isArray(gpsIfd[0x0002]) && gpsIfd[0x0002].length === 3 && Array.isArray(gpsIfd[0x0004]) && gpsIfd[0x0004].length === 3) {
+              const toDec = (arr, ref) => {
+                let d = arr[0] + arr[1] / 60 + arr[2] / 3600;
+                if (ref === 'S' || ref === 'W') d = -d;
+                return d;
+              };
+              const latRef = gpsIfd[0x0001] || 'N';
+              const lonRef = gpsIfd[0x0003] || 'E';
+              const lat = toDec(gpsIfd[0x0002], latRef);
+              const lon = toDec(gpsIfd[0x0004], lonRef);
+              if (Number.isFinite(lat) && Number.isFinite(lon)) {
+                gpsText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+              }
+            }
+            if (typeof gpsIfd[0x0006] === 'number' && Number.isFinite(gpsIfd[0x0006])) {
+              const below = gpsIfd[0x0005] === 1;
+              altText = `${below ? '-' : ''}${Math.round(gpsIfd[0x0006])} m`;
+            }
+
+            const make = ifd0[0x010F] || '';
+            const model = ifd0[0x0110] || '';
+            const camera = model.toLowerCase().startsWith(make.toLowerCase()) ? model : `${make} ${model}`.trim();
+
+            const rawExp = exifIfd[0x829A];
+            let expText = '';
+            if (typeof rawExp === 'number' && rawExp > 0) {
+              expText = rawExp < 1 ? `1/${Math.round(1 / rawExp)} s` : `${rawExp.toFixed(1)} s`;
+            }
+            const fNum = exifIfd[0x829D];
+            const fText = typeof fNum === 'number' && fNum > 0 ? `f/${fNum.toFixed(1).replace(/\.0$/, '')}` : '';
+            const iso = exifIfd[0x8827];
+            const isoText = iso ? `ISO ${Array.isArray(iso) ? iso[0] : iso}` : '';
+
+            const focal = exifIfd[0x920A];
+            const focal35 = exifIfd[0xA405];
+            let focalText = '';
+            if (typeof focal === 'number' && focal > 0) {
+              focalText = `${focal.toFixed(1).replace(/\.0$/, '')} mm`;
+              if (focal35) focalText += ` (${focal35} mm eq.)`;
+            }
+
+            const info = {
+              camera: camera || null,
+              lens: exifIfd[0xA434] || null,
+              date: exifIfd[0x9003] || ifd0[0x0132] || null,
+              focal: focalText || null,
+              exposure: [fText, expText, isoText].filter(Boolean).join(' · ') || null,
+              gps: gpsText,
+              altitude: altText
+            };
+
+            return { rawApp1: segCopy, info };
+          }
+        }
+        offset += 2 + segLen;
+      }
+      return { rawApp1: null, info: null };
+    }
+
+    async function injectExifIntoJpegBlob(jpegBlob, app1Bytes) {
+      if (!app1Bytes) return jpegBlob;
+      const buf = await jpegBlob.arrayBuffer();
+      const src = new Uint8Array(buf);
+      if (src.length < 4 || src[0] !== 0xFF || src[1] !== 0xD8) return jpegBlob;
+      const out = new Uint8Array(src.length + app1Bytes.length);
+      out[0] = 0xFF;
+      out[1] = 0xD8;
+      out.set(app1Bytes, 2);
+      out.set(src.subarray(2), 2 + app1Bytes.length);
+      return new Blob([out], { type: 'image/jpeg' });
     }
 
     // ---------- IndexedDB ----------
@@ -841,26 +1151,18 @@
       });
     }
 
-    // ---------- Presets & Auto Calculator ----------
+    // ---------- Presets ----------
     function computeAutoValues(w, h) {
-      if (!w || !h) {
-        return { anamorph: 0.65, radial: -0.02, zoom: 1.00 };
-      }
+      if (!w || !h) return { anamorph: 0.65, radial: -0.02, zoom: 1.00 };
       const ratio = Math.max(w, h) / Math.min(w, h);
-      const isLandscape = w >= h;
-      if (isLandscape) {
-        // Panoramic / 16:9 / 20:9 wide group shots stretch edges harder horizontally
-        if (ratio >= 1.7) {
-          return { anamorph: 0.78, radial: -0.03, zoom: 1.00 };
-        }
-        return { anamorph: 0.68, radial: -0.02, zoom: 1.00 };
-      } else {
-        // Portrait wide shots need slightly gentler horizontal compression
-        if (ratio >= 1.7) {
-          return { anamorph: 0.60, radial: -0.02, zoom: 1.00 };
-        }
-        return { anamorph: 0.56, radial: -0.02, zoom: 1.00 };
+      if (w >= h) {
+        return ratio >= 1.7
+          ? { anamorph: 0.78, radial: -0.03, zoom: 1.00 }
+          : { anamorph: 0.68, radial: -0.02, zoom: 1.00 };
       }
+      return ratio >= 1.7
+        ? { anamorph: 0.60, radial: -0.02, zoom: 1.00 }
+        : { anamorph: 0.56, radial: -0.02, zoom: 1.00 };
     }
 
     function getPresetById(id) {
@@ -883,9 +1185,7 @@
       syncControlsUI();
       render();
       saveSettings();
-      if (notify) {
-        showToast('Preset: ' + preset.label);
-      }
+      if (notify) showToast('Preset: ' + preset.label);
     }
 
     function setDefaultPreset(presetId) {
@@ -899,14 +1199,17 @@
     function buildPresetUI() {
       presetChipsEl.innerHTML = '';
       defaultPresetSelect.innerHTML = '';
-
       PRESETS.forEach((p) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'chip';
         btn.dataset.preset = p.id;
+        btn.dataset.tooltip = p.tip;
         btn.textContent = p.label;
-        btn.addEventListener('click', () => applyPreset(p.id, false));
+        btn.addEventListener('click', () => {
+          if (longPressTriggered) return;
+          applyPreset(p.id, false);
+        });
         presetChipsEl.appendChild(btn);
 
         const opt = document.createElement('option');
@@ -916,7 +1219,7 @@
       });
     }
 
-    // ---------- Settings (localStorage) ----------
+    // ---------- Settings ----------
     function loadSettings() {
       try {
         const raw = localStorage.getItem(SETTINGS_KEY);
@@ -929,8 +1232,8 @@
             anamorph: typeof p.anamorph === 'number' ? Math.min(1.35, Math.max(0, p.anamorph)) : DEFAULT_SETTINGS.anamorph,
             radial: typeof p.radial === 'number' ? Math.min(0.35, Math.max(-0.35, p.radial)) : DEFAULT_SETTINGS.radial,
             zoom: typeof p.zoom === 'number' ? Math.min(1.4, Math.max(0.85, p.zoom)) : DEFAULT_SETTINGS.zoom,
-            aspect: ['original', '4:3', '16:9'].includes(p.aspect) ? p.aspect : DEFAULT_SETTINGS.aspect,
-            bicubic: typeof p.bicubic === 'boolean' ? p.bicubic : DEFAULT_SETTINGS.bicubic
+            bicubic: typeof p.bicubic === 'boolean' ? p.bicubic : DEFAULT_SETTINGS.bicubic,
+            keepExif: typeof p.keepExif === 'boolean' ? p.keepExif : true
           };
         }
       } catch (_) {
@@ -939,43 +1242,164 @@
     }
 
     function saveSettings() {
-      try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      } catch (_) {}
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
     }
 
     function syncControlsUI() {
       anamorphSlider.value = settings.anamorph;
       radialSlider.value = settings.radial;
       zoomSlider.value = settings.zoom;
-
       valAnamorph.textContent = settings.anamorph.toFixed(2);
       valRadial.textContent = settings.radial.toFixed(2);
       valZoom.textContent = settings.zoom.toFixed(2) + 'x';
 
+      keepExifCheck.checked = settings.keepExif;
       bicubicBtn.classList.toggle('active', settings.bicubic);
-
-      aspectBtns.forEach((b) => {
-        b.classList.toggle('active', b.dataset.aspect === settings.aspect);
-      });
 
       const defPreset = getPresetById(settings.defaultPresetId);
       defaultTag.textContent = '★ Defecto: ' + defPreset.label;
       defaultPresetSelect.value = defPreset.id;
 
       Array.from(presetChipsEl.querySelectorAll('.chip')).forEach((chip) => {
-        const isAct = chip.dataset.preset === settings.activePresetId;
-        chip.classList.toggle('active', isAct);
+        chip.classList.toggle('active', chip.dataset.preset === settings.activePresetId);
       });
 
-      const isDefActive = settings.activePresetId === settings.defaultPresetId;
-      setDefaultBtn.classList.toggle('is-default', isDefActive);
-      setDefaultBtn.title = isDefActive
-        ? 'Este ya es tu preset por defecto'
-        : 'Fijar el preset activo como predeterminado';
+      setDefaultBtn.classList.toggle('is-default', settings.activePresetId === settings.defaultPresetId);
     }
 
-    // ---------- WebGL Engine ----------
+    // ---------- Long-Press Tooltip System (Controls + Photo EXIF) ----------
+    let lpTimer = null;
+    let lpStartX = 0;
+    let lpStartY = 0;
+    let longPressTriggered = false;
+    let tooltipHideTimer = null;
+
+    function hideTooltip() {
+      tooltipBox.classList.remove('show', 'interactive');
+      clearTimeout(tooltipHideTimer);
+    }
+
+    function positionTooltip(x, y, sticky) {
+      tooltipBox.classList.toggle('interactive', !!sticky);
+      tooltipBox.style.left = '10px';
+      tooltipBox.style.top = '10px';
+      tooltipBox.classList.add('show');
+
+      const rect = tooltipBox.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let left = x - rect.width / 2;
+      left = Math.max(10, Math.min(vw - rect.width - 10, left));
+
+      let top = y - rect.height - 26;
+      if (top < 52) {
+        top = Math.min(vh - rect.height - 12, y + 26);
+      }
+
+      tooltipBox.style.left = Math.round(left) + 'px';
+      tooltipBox.style.top = Math.round(top) + 'px';
+
+      clearTimeout(tooltipHideTimer);
+      if (!sticky) {
+        tooltipHideTimer = setTimeout(hideTooltip, 2600);
+      }
+    }
+
+    function showTextTooltip(text, x, y) {
+      tooltipBox.textContent = text;
+      positionTooltip(x, y, false);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function showExifTooltip(x, y) {
+      if (!texture) return;
+      const sizeKb = originalFileSize ? (originalFileSize / 1024 / 1024 >= 1
+        ? (originalFileSize / 1024 / 1024).toFixed(2) + ' MB'
+        : Math.round(originalFileSize / 1024) + ' KB') : '—';
+
+      const rows = [
+        ['Archivo', `${originalFileName} (${sizeKb})`],
+        ['Resolución', `${imgWidth} × ${imgHeight} px`]
+      ];
+
+      if (parsedExif) {
+        if (parsedExif.camera) rows.push(['Cámara', parsedExif.camera]);
+        if (parsedExif.date) rows.push(['Fecha', parsedExif.date]);
+        if (parsedExif.focal) rows.push(['Focal', parsedExif.focal]);
+        if (parsedExif.lens) rows.push(['Lente', parsedExif.lens]);
+        if (parsedExif.exposure) rows.push(['Exposición', parsedExif.exposure]);
+        if (parsedExif.gps) {
+          rows.push(['Ubicación', parsedExif.gps + (parsedExif.altitude ? ` (${parsedExif.altitude})` : '')]);
+        } else {
+          rows.push(['Ubicación', 'Sin datos GPS']);
+        }
+      } else {
+        rows.push(['EXIF', 'Sin metadatos EXIF en esta imagen']);
+      }
+
+      const gridHtml = rows.map(([k, v]) => `<div class="k">${escapeHtml(k)}:</div><div class="v">${escapeHtml(v)}</div>`).join('');
+      tooltipBox.innerHTML = `
+        <div class="tooltip-title"><span>Info EXIF de la foto</span><span>✕</span></div>
+        <div class="tooltip-grid">${gridHtml}</div>
+        <div class="tooltip-hint">Toca para cerrar</div>
+      `;
+      positionTooltip(x, y, true);
+    }
+
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('[data-tooltip]') || e.target === canvas) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (tooltipBox.classList.contains('show')) {
+        hideTooltip();
+        if (e.target.closest('#tooltipBox')) return;
+      }
+      longPressTriggered = false;
+      clearTimeout(lpTimer);
+
+      const isCanvas = e.target === canvas && texture;
+      const tipEl = !isCanvas ? e.target.closest('[data-tooltip]') : null;
+      if (!isCanvas && !tipEl) return;
+
+      // Skip long-press tooltip on range slider thumb drag if user moves immediately
+      lpStartX = e.clientX;
+      lpStartY = e.clientY;
+      lpTimer = setTimeout(() => {
+        longPressTriggered = true;
+        if (isCanvas) {
+          showExifTooltip(lpStartX, lpStartY);
+        } else if (tipEl) {
+          showTextTooltip(tipEl.dataset.tooltip, lpStartX, lpStartY);
+        }
+      }, 420);
+    }, true);
+
+    document.addEventListener('pointermove', (e) => {
+      if (!lpTimer) return;
+      if (Math.hypot(e.clientX - lpStartX, e.clientY - lpStartY) > 10) {
+        clearTimeout(lpTimer);
+        lpTimer = null;
+      }
+    }, true);
+
+    const clearLp = () => {
+      clearTimeout(lpTimer);
+      lpTimer = null;
+      if (longPressTriggered) {
+        setTimeout(() => { longPressTriggered = false; }, 80);
+      }
+    };
+    document.addEventListener('pointerup', clearLp, true);
+    document.addEventListener('pointercancel', clearLp, true);
+
+    // ---------- WebGL Engine (Original Aspect Preserved) ----------
     const vsSource = `
       attribute vec2 a_pos;
       varying vec2 v_uv;
@@ -992,8 +1416,6 @@
       uniform float u_anamorph;
       uniform float u_radial;
       uniform float u_zoom;
-      uniform float u_srcAspect;
-      uniform float u_dstAspect;
       uniform int u_showOriginal;
       uniform int u_bicubic;
       varying vec2 v_uv;
@@ -1034,34 +1456,21 @@
       }
 
       vec4 sampleTex(vec2 uv) {
-        if (u_bicubic == 1) {
-          return sampleBicubic(u_image, uv);
-        }
-        return texture2D(u_image, uv);
+        return u_bicubic == 1 ? sampleBicubic(u_image, uv) : texture2D(u_image, uv);
       }
 
       void main() {
         vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
 
-        vec2 centered = uv - 0.5;
-        if (u_dstAspect > u_srcAspect) {
-          centered.y *= (u_srcAspect / u_dstAspect);
-        } else {
-          centered.x *= (u_dstAspect / u_srcAspect);
-        }
-
         if (u_showOriginal == 1) {
-          gl_FragColor = sampleTex(centered + 0.5);
+          gl_FragColor = sampleTex(uv);
           return;
         }
 
-        vec2 p = centered * 2.0;
+        vec2 p = (uv - 0.5) * 2.0;
 
         float f = u_anamorph;
-        float autoScale = 1.0;
-        if (f > 0.001) {
-          autoScale = sqrt(1.0 + f * f);
-        }
+        float autoScale = f > 0.001 ? sqrt(1.0 + f * f) : 1.0;
 
         p /= (autoScale * u_zoom);
 
@@ -1077,7 +1486,6 @@
         }
 
         vec2 srcUv = p * 0.5 + 0.5;
-
         if (srcUv.x < 0.0 || srcUv.x > 1.0 || srcUv.y < 0.0 || srcUv.y > 1.0) {
           gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
         } else {
@@ -1089,17 +1497,15 @@
     function initWebGL() {
       gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
       if (!gl) {
-        showToast('WebGL no disponible en este navegador.');
+        showToast('WebGL no disponible.');
         return false;
       }
-
       const compile = (type, src) => {
         const s = gl.createShader(type);
         gl.shaderSource(s, src);
         gl.compileShader(s);
         return s;
       };
-
       const vs = compile(gl.VERTEX_SHADER, vsSource);
       const fs = compile(gl.FRAGMENT_SHADER, fsSource);
       program = gl.createProgram();
@@ -1121,40 +1527,18 @@
       return true;
     }
 
-    function getTargetDimensions() {
-      const srcAspect = imgWidth / imgHeight;
-      const isPortrait = imgHeight > imgWidth;
-      let targetAspect = srcAspect;
-
-      if (settings.aspect === '4:3') {
-        targetAspect = isPortrait ? 3 / 4 : 4 / 3;
-      } else if (settings.aspect === '16:9') {
-        targetAspect = isPortrait ? 9 / 16 : 16 / 9;
-      }
-
-      let outW = imgWidth;
-      let outH = imgHeight;
-
-      if (targetAspect > srcAspect) {
-        outH = Math.round(imgWidth / targetAspect);
-      } else {
-        outW = Math.round(imgHeight * targetAspect);
-      }
+    function render() {
+      if (!gl || !texture) return;
 
       const maxDim = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
+      let outW = imgWidth;
+      let outH = imgHeight;
       if (outW > maxDim || outH > maxDim) {
         const ratio = Math.min(maxDim / outW, maxDim / outH);
         outW = Math.round(outW * ratio);
         outH = Math.round(outH * ratio);
       }
 
-      return { outW, outH, srcAspect, dstAspect: outW / outH };
-    }
-
-    function render() {
-      if (!gl || !texture) return;
-
-      const { outW, outH, srcAspect, dstAspect } = getTargetDimensions();
       if (canvas.width !== outW || canvas.height !== outH) {
         canvas.width = outW;
         canvas.height = outH;
@@ -1167,24 +1551,37 @@
       gl.uniform1f(gl.getUniformLocation(program, 'u_anamorph'), settings.anamorph);
       gl.uniform1f(gl.getUniformLocation(program, 'u_radial'), settings.radial);
       gl.uniform1f(gl.getUniformLocation(program, 'u_zoom'), settings.zoom);
-      gl.uniform1f(gl.getUniformLocation(program, 'u_srcAspect'), srcAspect);
-      gl.uniform1f(gl.getUniformLocation(program, 'u_dstAspect'), dstAspect);
       gl.uniform1i(gl.getUniformLocation(program, 'u_showOriginal'), showOriginal ? 1 : 0);
       gl.uniform1i(gl.getUniformLocation(program, 'u_bicubic'), settings.bicubic ? 1 : 0);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       metaInfo.style.display = 'block';
-      metaInfo.textContent = `${outW}×${outH}px · ${settings.aspect.toUpperCase()}`;
+      const gpsBadge = parsedExif && parsedExif.gps ? ' · GPS' : '';
+      const exifBadge = rawExifApp1 ? ' · EXIF' : '';
+      metaInfo.textContent = `${outW}×${outH}px${exifBadge}${gpsBadge}`;
     }
 
     function enableControls(enabled) {
-      [anamorphSlider, radialSlider, zoomSlider, compareBtn, resetBtn, exportPng, exportJpg, clearPhotoBtn]
+      [anamorphSlider, radialSlider, zoomSlider, compareBtn, resetBtn, saveBtn, clearPhotoBtn]
         .forEach((el) => { el.disabled = !enabled; });
-      aspectBtns.forEach((b) => { b.disabled = !enabled; });
     }
 
-    function loadImageBlob(blob, name, isNewPhoto) {
+    async function loadImageBlob(blob, name, isNewPhoto) {
+      originalFileSize = blob.size || 0;
+      originalMime = blob.type || 'image/jpeg';
+
+      // Extract EXIF in pure JS before rendering
+      try {
+        const ab = await blob.arrayBuffer();
+        const ex = parseAndExtractExif(ab);
+        rawExifApp1 = ex.rawApp1;
+        parsedExif = ex.info;
+      } catch (_) {
+        rawExifApp1 = null;
+        parsedExif = null;
+      }
+
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.onload = () => {
@@ -1242,6 +1639,8 @@
       }
       imgWidth = 0;
       imgHeight = 0;
+      rawExifApp1 = null;
+      parsedExif = null;
       canvas.style.display = 'none';
       metaInfo.style.display = 'none';
       emptyState.style.display = 'flex';
@@ -1249,6 +1648,31 @@
       fileInput.value = '';
       clearPhotoFromDB();
     }
+
+    // ---------- Menu & Modal ----------
+    function closeMenu() { menuDropdown.classList.remove('open'); }
+    menuBtn.addEventListener('click', (e) => {
+      if (longPressTriggered) return;
+      e.stopPropagation();
+      menuDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#menuDropdown') && !e.target.closest('#menuBtn')) {
+        closeMenu();
+      }
+    });
+
+    function openHelpModal() {
+      closeMenu();
+      helpModal.classList.add('open');
+      refreshSwInfo();
+    }
+    function closeHelpModal() { helpModal.classList.remove('open'); }
+
+    menuHelpBtn.addEventListener('click', openHelpModal);
+    brandBtn.addEventListener('click', () => { if (!longPressTriggered) openHelpModal(); });
+    closeHelpBtn.addEventListener('click', closeHelpModal);
+    helpModal.addEventListener('click', (e) => { if (e.target === helpModal) closeHelpModal(); });
 
     // ---------- UI Events ----------
     fileInput.addEventListener('change', (e) => {
@@ -1259,6 +1683,7 @@
     });
 
     clearPhotoBtn.addEventListener('click', () => {
+      if (longPressTriggered) return;
       clearCurrentPhoto();
       showToast('Foto retirada.');
     });
@@ -1287,7 +1712,13 @@
       saveSettings();
     });
 
+    keepExifCheck.addEventListener('change', () => {
+      settings.keepExif = keepExifCheck.checked;
+      saveSettings();
+    });
+
     bicubicBtn.addEventListener('click', () => {
+      if (longPressTriggered) return;
       settings.bicubic = !settings.bicubic;
       syncControlsUI();
       render();
@@ -1295,18 +1726,10 @@
       showToast(settings.bicubic ? 'Filtro HD bicúbico activado' : 'Filtro rápido bilineal');
     });
 
-    aspectBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        settings.aspect = btn.dataset.aspect;
-        syncControlsUI();
-        render();
-        saveSettings();
-      });
-    });
-
     setDefaultBtn.addEventListener('click', () => {
+      if (longPressTriggered) return;
       if (settings.activePresetId === 'custom') {
-        showToast('Selecciona un preset para fijarlo por defecto.');
+        showToast('Elige un preset para fijarlo por defecto.');
         return;
       }
       setDefaultPreset(settings.activePresetId);
@@ -1328,46 +1751,41 @@
     compareBtn.addEventListener('pointercancel', () => setCompare(false));
 
     resetBtn.addEventListener('click', () => {
+      if (longPressTriggered) return;
       applyPreset(settings.defaultPresetId, true);
     });
 
-    function downloadImage(mime, ext, quality) {
-      if (!texture) return;
+    saveBtn.addEventListener('click', () => {
+      if (longPressTriggered || !texture) return;
       render();
-      canvas.toBlob((blob) => {
+      const usePng = originalMime === 'image/png' && !(settings.keepExif && rawExifApp1);
+      const outMime = usePng ? 'image/png' : 'image/jpeg';
+      const outExt = usePng ? 'png' : 'jpg';
+
+      canvas.toBlob(async (blob) => {
         if (!blob) {
-          showToast('Error al generar el archivo.');
+          showToast('Error al guardar la foto.');
           return;
         }
-        const url = URL.createObjectURL(blob);
+        let finalBlob = blob;
+        let exifSaved = false;
+        if (!usePng && settings.keepExif && rawExifApp1) {
+          try {
+            finalBlob = await injectExifIntoJpegBlob(blob, rawExifApp1);
+            exifSaved = true;
+          } catch (_) {}
+        }
+        const url = URL.createObjectURL(finalBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${originalFileName}_panoramix.${ext}`;
+        a.download = `${originalFileName}_panoramix.${outExt}`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast(`Guardado ${ext.toUpperCase()} (${canvas.width}×${canvas.height}px)`);
-      }, mime, quality);
-    }
-
-    exportPng.addEventListener('click', () => downloadImage('image/png', 'png', 1.0));
-    exportJpg.addEventListener('click', () => downloadImage('image/jpeg', 'jpg', 1.0));
-
-    // ---------- Help Modal & Backup ----------
-    function openHelpModal() {
-      helpModal.classList.add('open');
-      refreshSwInfo();
-    }
-    function closeHelpModal() {
-      helpModal.classList.remove('open');
-    }
-
-    helpBtn.addEventListener('click', openHelpModal);
-    brandBtn.addEventListener('click', openHelpModal);
-    closeHelpBtn.addEventListener('click', closeHelpModal);
-    helpModal.addEventListener('click', (e) => {
-      if (e.target === helpModal) closeHelpModal();
+        showToast(`Guardada (${canvas.width}×${canvas.height}px${exifSaved ? ' · EXIF OK' : ''})`);
+      }, outMime, 0.98);
     });
 
+    // ---------- SW Info & Backup ----------
     async function refreshSwInfo() {
       $('verText').textContent = APP_VERSION;
       $('dateText').textContent = APP_DATE;
@@ -1403,9 +1821,9 @@
       swRegistration.update()
         .then(() => {
           refreshSwInfo();
-          showToast('Comprobación de actualización lista.');
+          showToast('Comprobación completada.');
         })
-        .catch(() => showToast('Sin conexión para buscar actualizaciones.'));
+        .catch(() => showToast('Sin conexión para comprobar actualizaciones.'));
     });
 
     exportBackupBtn.addEventListener('click', () => {
@@ -1436,9 +1854,7 @@
             showToast('Archivo de copia no válido.');
             return;
           }
-          if (!confirm('¿Sobrescribir tus ajustes y preset por defecto con esta copia?')) {
-            return;
-          }
+          if (!confirm('¿Sobrescribir tus ajustes con esta copia?')) return;
           const p = data.settings;
           const validIds = PRESETS.map((x) => x.id);
           settings = {
@@ -1447,8 +1863,8 @@
             anamorph: typeof p.anamorph === 'number' ? Math.min(1.35, Math.max(0, p.anamorph)) : DEFAULT_SETTINGS.anamorph,
             radial: typeof p.radial === 'number' ? Math.min(0.35, Math.max(-0.35, p.radial)) : DEFAULT_SETTINGS.radial,
             zoom: typeof p.zoom === 'number' ? Math.min(1.4, Math.max(0.85, p.zoom)) : DEFAULT_SETTINGS.zoom,
-            aspect: ['original', '4:3', '16:9'].includes(p.aspect) ? p.aspect : DEFAULT_SETTINGS.aspect,
-            bicubic: typeof p.bicubic === 'boolean' ? p.bicubic : DEFAULT_SETTINGS.bicubic
+            bicubic: typeof p.bicubic === 'boolean' ? p.bicubic : DEFAULT_SETTINGS.bicubic,
+            keepExif: typeof p.keepExif === 'boolean' ? p.keepExif : true
           };
           saveSettings();
           syncControlsUI();
@@ -1463,30 +1879,49 @@
       reader.readAsText(file);
     });
 
-    // ---------- Install Prompt ----------
+    // ---------- Install Prompt (Inside Menu) ----------
     function isStandalone() {
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallMenuUI() {
+      if (isStandalone()) {
+        menuInstallLabel.textContent = 'App ya instalada';
+        menuInstallBtn.classList.remove('install-highlight');
+      } else if (deferredInstallPrompt) {
+        menuInstallLabel.textContent = 'Instalar app';
+        menuInstallBtn.classList.add('install-highlight');
+      } else {
+        menuInstallLabel.textContent = 'Cómo instalar';
+        menuInstallBtn.classList.remove('install-highlight');
+      }
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (!isStandalone()) {
-        installBtn.classList.add('visible');
-      }
+      updateInstallMenuUI();
     });
 
-    installBtn.addEventListener('click', () => {
-      if (!deferredInstallPrompt) return;
-      const promptEvent = deferredInstallPrompt;
-      deferredInstallPrompt = null;
-      installBtn.classList.remove('visible');
-      promptEvent.prompt().catch(() => {});
+    menuInstallBtn.addEventListener('click', () => {
+      closeMenu();
+      if (isStandalone()) {
+        showToast('Panoramix ya está instalada.');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        updateInstallMenuUI();
+        promptEvent.prompt().catch(() => {});
+      } else {
+        showToast('En Chrome: menú ⋮ → Añadir a pantalla de inicio.');
+      }
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      installBtn.classList.remove('visible');
+      updateInstallMenuUI();
       showToast('Panoramix instalada.');
     });
 
@@ -1494,7 +1929,6 @@
     function updateNetStatus() {
       const online = navigator.onLine;
       netDot.classList.toggle('offline', !online);
-      netDot.title = online ? 'Conectado' : 'Modo sin conexión (100% operativo)';
     }
 
     // ---------- Boot Sequence ----------
@@ -1503,6 +1937,7 @@
       buildPresetUI();
       loadSettings();
       syncControlsUI();
+      updateInstallMenuUI();
       $('verText').textContent = APP_VERSION;
       $('dateText').textContent = APP_DATE;
 
