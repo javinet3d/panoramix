@@ -1,13 +1,13 @@
 {
-  "name": "WideFix — Corrector Gran Angular",
-  "short_name": "WideFix",
-  "description": "Corrige la distorsión de personas en bordes de fotos gran angular sin IA, 100% offline y a resolución nativa.",
+  "name": "Panoramix — Corrector Gran Angular",
+  "short_name": "Panoramix",
+  "description": "Corrige personas estiradas en bordes de fotos gran angular sin IA, 100% offline y a resolución nativa.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0f1115",
-  "theme_color": "#181b22",
+  "background_color": "#121024",
+  "theme_color": "#1c1836",
   "icons": [
     {
       "src": "./icon-192.png",

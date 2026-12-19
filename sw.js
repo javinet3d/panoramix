@@ -1,4 +1,4 @@
-const CACHE_NAME = 'widefix-v1.0.0';
+const CACHE_NAME = 'panoramix-v1.1.0';
 const CORE_ASSETS = ['./index.html', './manifest.json'];
 const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
@@ -70,7 +70,6 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (isExternalBypass(url)) return;
 
-  // Navegación: offline-first estricto
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -111,7 +110,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Estáticos: cache-first con refresco en segundo plano
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(req, { ignoreSearch: true });
